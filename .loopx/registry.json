@@ -1,0 +1,86 @@
+{
+  "schema_version": "0.1",
+  "updated_at": "2026-10-27T17:34:42+08:00",
+  "common_runtime_root": "/Users/odie/.loopx",
+  "goals": [
+    {
+      "id": "my-stock-review-goal",
+      "display_name": "继续项目，做一下股票筛选 筛选范围变为沪深300+中证500",
+      "domain": "project-goal-control-plane",
+      "status": "active",
+      "role": "controller",
+      "parent_goal_id": null,
+      "repo": "/Users/odie/code/my_stock_review",
+      "state_file": ".loopx/goals/my-stock-review-goal/ACTIVE_GOAL_STATE.md",
+      "authority_sources": [],
+      "adapter": {
+        "kind": "read_only_project_map_v0",
+        "status": "connected-read-only"
+      },
+      "spawn_policy": {
+        "mode": "default",
+        "allowed": false,
+        "max_children": 3,
+        "allowed_domains": []
+      },
+      "coordination": {
+        "write_scope": [],
+        "requires_parent_approval": [
+          "write",
+          "publish",
+          "production-action"
+        ],
+        "storage_target": {
+          "schema_version": "loopx_new_goal_storage_target_v1",
+          "provider": "sqlite",
+          "handoff_mode": "hard_lease"
+        },
+        "registered_agents": [
+          "codex-stock-screener"
+        ],
+        "agent_model": "peer_v1",
+        "thread_agent_bindings": [
+          {
+            "thread_id": "01a17cb4-9b6a-7871-b830-088ada25f017",
+            "host_surface": "codex-app",
+            "agent_id": "codex-stock-screener"
+          }
+        ]
+      },
+      "execution_profile": {
+        "cadence": "bounded_progress_segment",
+        "minimum_scale": "multi_surface_or_implementation",
+        "must_include": [
+          "coherent_artifact",
+          "targeted_validation",
+          "state_writeback"
+        ],
+        "spend_rule": "spend_only_after_artifact_validation_writeback",
+        "outcome_floor": {
+          "required_when": "after_surface_progress_streak",
+          "surface_streak_threshold": 3,
+          "outcome_markers": [],
+          "surface_only_hints": [],
+          "must_advance": [
+            "primary_goal_outcome"
+          ],
+          "avoid": [
+            "surface_only_progress_loop"
+          ],
+          "if_unavailable": "report_blocker_without_spend"
+        },
+        "degradation_policy": {
+          "small_scale_streak_threshold": 2,
+          "on_degradation": "require_blocker_or_expand_next_batch"
+        }
+      },
+      "next_probe": "loopx --registry .loopx/registry.json check --scan-root /Users/odie/code/my_stock_review",
+      "guards": [
+        "read-only by default",
+        "do not mutate production systems without explicit user approval",
+        "keep private evidence out of public commits"
+      ],
+      "creation_operation_id": "goal-create:f8bec55bf1ac4f628a57df3c4574b4e4"
+    }
+  ]
+}
